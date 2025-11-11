@@ -1,0 +1,115 @@
+---
+title: "SBS Lab Budget Report - Demo"
+author: "Rich"
+date: today
+format: 
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    embed-resources: true
+  typst:
+    toc: true
+execute:
+  echo: false
+  warning: false
+  message: false
+  freeze: true
+editor_options: 
+  chunk_output_type: console
+---
+
+
+```{r}
+#| label: setup
+#| include: false
+
+## load libraries
+pkg <- c("tidyverse", "knitr", "kableExtra")
+lapply(pkg, library, character.only = TRUE)
+
+## set table options
+options(knitr.kable.NA = '')
+
+## read in the data from the file
+source("data.R")
+```
+
+{{< pagebreak >}}
+
+# 2023
+
+## Items
+
+```{r}
+#| label: items-2023
+
+kable(dat23)
+```
+
+## Summary
+
+```{r}
+#| label: summary-2023
+
+dat23_summary <- dat23 %>%
+  summarise(total_spent = sum(CHF)) %>% 
+  mutate(annual_budget = 1000,
+         remainder = annual_budget - total_spent) 
+
+kable(dat23_summary)
+```
+
+{{< pagebreak >}}
+
+# 2024
+
+## Items
+
+```{r}
+#| label: items-2024
+
+kable(dat24)
+```
+
+## Summary
+
+```{r}
+#| label: summary-2024
+
+dat24_summary <- dat24 %>%
+  summarise(total_spent = sum(CHF)) %>% 
+  mutate(annual_budget = 1000,
+         carryover = dat23_summary$remainder,
+         total_available = annual_budget + carryover,
+         remainder = (annual_budget + carryover) - total_spent) 
+
+kable(dat24_summary)
+```
+
+{{< pagebreak >}}
+
+# 2025
+
+## Items
+
+```{r}
+#| label: items-2025
+
+kable(dat25)
+```
+
+## Summary
+
+```{r}
+#| label: summary-2025
+
+dat25_summary <- dat25 %>%
+  summarise(total_spent = sum(CHF)) %>% 
+  mutate(annual_budget = 1000,
+         carryover = dat24_summary$remainder,
+         total_available = annual_budget + carryover,
+         remainder = (annual_budget + carryover) - total_spent) 
+
+kable(dat25_summary)
+```
